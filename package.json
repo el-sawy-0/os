@@ -1,15 +1,15 @@
 {
-  "name": "os-exam-simulator",
+  "name": "os-exam-simulator-backend",
   "version": "1.0.0",
-  "private": true,
+  "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
     "cors": "^2.8.5",
-    "dotenv": "^16.3.1",
-    "express": "^4.18.2",
-    "helmet": "^7.0.0",
-    "mssql": "^10.3.0"
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "pg": "^8.11.5"
   }
 }
