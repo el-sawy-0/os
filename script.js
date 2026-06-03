@@ -281,57 +281,84 @@
 
     function renderExam(exam) {
         const box = document.getElementById('exam-content');
+        if (!box) return;
+
+        box.innerHTML = '';
         App.totalQuestions = 0;
 
         document.getElementById('exam-model-name').textContent = exam.model_name;
         document.getElementById('exam-total-marks').textContent = `${exam.total_marks} Marks`;
 
-        let html = '';
+        const sectionsOrder = ['A', 'B', 'C', 'D'];
+        const sectionMeta = {
+            A: { title: 'Multiple Choice Questions (MCQ)', subtitle: 'Core OS Concepts & OSTEP Fundamentals' },
+            B: { title: 'Code Tracing & Analysis', subtitle: 'Process API, Fork, Exec & Address Space Isolation' },
+            C: { title: 'CPU Scheduling Algorithms', subtitle: 'MLFQ Execution Mappings & Gantt Charts' },
+            D: { title: 'Memory Management & Addressing', subtitle: 'Segmentation & Paging Translation Calculations' },
+        };
 
-        for (const [sk, sec] of Object.entries(exam.sections)) {
-            html += `<section class="mb-10 section-${sk.toLowerCase()}">
-                <div class="section-header">
-                    <div class="section-icon"><i class="fas ${SECTION_ICONS[sk]}"></i></div>
+        sectionsOrder.forEach((sectionKey) => {
+            const sectQuestions = exam.questions.filter((q) => q.section === sectionKey);
+            if (sectQuestions.length === 0) return;
+
+            const sectionHeader = document.createElement('div');
+            sectionHeader.className = `section-header section-${sectionKey.toLowerCase()}`;
+            const iconClass = SECTION_ICONS[sectionKey] || 'fa-question-circle';
+
+            sectionHeader.innerHTML = `
+                <div class="section-icon"><i class="fa-solid ${iconClass}"></i></div>
+                <div>
+                    <h2 style="font-size: 1.1rem; font-weight: 600;">Section ${sectionKey}: ${esc(sectionMeta[sectionKey].title)}</h2>
+                    <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px;">${esc(sectionMeta[sectionKey].subtitle)}</p>
+                </div>
+            `;
+            box.appendChild(sectionHeader);
+
+            sectQuestions.forEach((q) => {
+                App.totalQuestions += 1;
+                const card = document.createElement('div');
+                card.className = 'question-card';
+
+                const qKey = String(q.question_number);
+                let cardBodyHTML = `
                     <div>
-                        <h2 class="font-semibold text-base" style="color:var(--text-primary)">Section ${sk}: ${esc(sec.title)}</h2>
-                        <p class="text-xs mt-0.5" style="color:var(--text-secondary)">${esc(sec.subtitle)} &mdash; ${sec.marks_per_question} mark${sec.marks_per_question>1?'s':''} each</p>
+                        <span class="q-number">Q${App.totalQuestions}</span>
+                        <span class="q-marks">${q.marks} Mark${q.marks > 1 ? 's' : ''}</span>
+                        <p class="question-text" style="font-size: 0.95rem; line-height: 1.6; margin: 10px 0 14px 0;">${esc(q.question_text)}</p>
                     </div>
-                </div>`;
+                `;
 
-            sec.questions.forEach((q, qi) => {
-                App.totalQuestions++;
-                html += `<div class="question-card" id="qcard-${q.id}">
-                    <span class="q-number">Q${App.totalQuestions}</span>
-                    <span class="q-marks">${q.marks} mark${q.marks>1?'s':''}</span>
-                    <p class="text-sm leading-relaxed mt-2" style="color:var(--text-primary)">${q.text}</p>`;
-
-                if (q.code) html += `<div class="code-block">${esc(q.code)}</div>`;
-                if (q.table) html += renderTable(q.table);
-
-                if (q.options) {
-                    html += `<div class="mt-4">`;
-                    for (const [key, text] of Object.entries(q.options)) {
-                        html += `<label class="option-label" for="opt-${q.id}-${key}">
-                            <input type="radio" name="q_${q.id}" id="opt-${q.id}-${key}" value="${key}"
-                                onchange="setAnswer('${q.id}','${key}')">
-                            <div class="option-indicator"></div>
-                            <span class="option-key">${key})</span>
-                            <span class="option-text">${text}</span>
-                        </label>`;
-                    }
-                    html += `</div>`;
+                if (q.question_type === 'MCQ' && q.options) {
+                    let optionsHTML = '<div class="options-container">';
+                    Object.keys(q.options).forEach((key) => {
+                        const optionText = q.options[key];
+                        const isChecked = App.answers[qKey] === key ? 'checked' : '';
+                        optionsHTML += `
+                            <label class="option-label">
+                                <input type="radio" name="radio-${qKey}" value="${key}" ${isChecked} onchange="setAnswer('${qKey}', this.value)">
+                                <div class="option-indicator"></div>
+                                <span class="option-key">${key.toUpperCase()}</span>
+                                <span class="option-text">${esc(optionText)}</span>
+                            </label>
+                        `;
+                    });
+                    optionsHTML += '</div>';
+                    cardBodyHTML += optionsHTML;
                 } else {
-                    html += `<div class="mt-4">
-                        <label class="text-xs font-semibold block mb-2" style="color:var(--text-secondary)">Your Answer</label>
-                        <textarea class="answer-textarea" id="ans-${q.id}" placeholder="Type your answer here..."
-                                oninput="setAnswer('${q.id}',this.value)"></textarea>
-                    </div>`;
+                    const savedValue = App.answers[qKey] || '';
+                    cardBodyHTML += `
+                        <div class="mt-4">
+                            <label class="text-xs font-semibold block mb-2" style="color:var(--text-secondary)">Your Answer</label>
+                            <textarea class="answer-textarea" placeholder="Type your full steps and final answer here..." oninput="setAnswer('${qKey}', this.value)">${esc(savedValue)}</textarea>
+                        </div>
+                    `;
                 }
-                html += `</div>`;
+
+                card.innerHTML = cardBodyHTML;
+                box.appendChild(card);
             });
-            html += `</section>`;
-        }
-        box.innerHTML = html;
+        });
+
         updateProgress();
     }
 
@@ -352,9 +379,12 @@
     /* ==============================================================
     *  ANSWER TRACKING & PROGRESS
     * ============================================================== */
-    function setAnswer(qid, val) {
-        if (val && String(val).trim()) App.answers[qid] = val;
-        else delete App.answers[qid];
+    function setAnswer(qKey, val) {
+        if (val && String(val).trim()) {
+            App.answers[String(qKey)] = val;
+        } else {
+            delete App.answers[String(qKey)];
+        }
         updateProgress();
     }
 
