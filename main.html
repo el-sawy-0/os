@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OS Exam Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                        sans: ['"IBM Plex Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="font-sans">
+
+    <!-- Ambient background -->
+    <div class="bg-grid"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Toast notifications -->
+    <div id="toast-container" aria-live="polite"></div>
+
+    <!-- Confirm Modal -->
+    <div id="confirm-modal" class="modal-overlay" role="dialog" aria-modal="true">
+        <div class="modal-box">
+            <h3 class="text-lg font-semibold mb-2" id="modal-title"></h3>
+            <p class="text-sm mb-6" style="color:var(--text-secondary)" id="modal-message"></p>
+            <div class="flex gap-3 justify-end">
+                <button class="btn-secondary text-sm" id="modal-cancel" style="padding:10px 20px">Cancel</button>
+                <button class="btn-primary text-sm" id="modal-confirm" style="padding:10px 20px;width:auto">Submit Anyway</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== LOGIN VIEW ===================== -->
+    <section id="login-view" class="view active" aria-label="Login">
+        <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="login-card">
+                <div class="mb-6">
+                    <div class="font-mono text-sm font-medium mb-3" style="color:var(--accent);letter-spacing:0.05em">
+                        <span style="color:var(--text-muted)">$</span> init_os_exam<span class="terminal-cursor"></span>
+                    </div>
+                    <h1 class="text-2xl font-bold tracking-tight" style="color:var(--text-primary)">
+                        OS Exam Simulator
+                    </h1>
+                    <p class="text-sm mt-1.5" style="color:var(--text-secondary)">
+                        Operating Systems &mdash; Practice &amp; Evaluate
+                    </p>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" id="email-input" placeholder="your.email@university.edu"
+                           autocomplete="email" aria-label="Student email address">
+                    <span class="icon-wrap"><i class="fas fa-envelope"></i></span>
+                </div>
+
+                <button class="btn-primary mt-5" id="start-btn" aria-label="Start Exam">
+                    <span id="start-btn-text">Start Exam</span>
+                </button>
+
+                <div class="flex items-center justify-center gap-4 mt-5 text-xs" style="color:var(--text-muted)">
+                    <span class="flex items-center gap-1.5">
+                        <i class="fas fa-layer-group" style="color:var(--accent);opacity:0.6"></i> 10 Models
+                    </span>
+                    <span style="color:var(--border-light)">|</span>
+                    <span class="flex items-center gap-1.5">
+                        <i class="fas fa-star" style="color:var(--accent);opacity:0.6"></i> 40 Marks Each
+                    </span>
+                </div>
+
+                <!-- Shown when all 10 models are completed -->
+                <div id="completion-msg" class="hidden mt-6 text-center">
+                    <div class="completion-icon"><i class="fas fa-trophy"></i></div>
+                    <p class="text-sm font-semibold" style="color:var(--success)">
+                        You have completed all available models!
+                    </p>
+                    <p class="text-xs mt-1" style="color:var(--text-muted)">
+                        Outstanding work &mdash; you've attempted all 10 exam models.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== EXAM VIEW ===================== -->
+    <section id="exam-view" class="view" aria-label="Exam">
+        <header class="exam-header">
+            <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+                <div>
+                    <span class="font-mono text-sm font-semibold" style="color:var(--accent)" id="exam-model-name"></span>
+                    <span class="text-xs ml-2" style="color:var(--text-muted)" id="exam-total-marks"></span>
+                </div>
+                <span class="text-xs font-mono" style="color:var(--text-secondary)" id="answered-count"></span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="exam-progress" style="width:0%"></div>
+            </div>
+        </header>
+
+        <main class="max-w-3xl mx-auto px-4 py-6" id="exam-content"></main>
+
+        <div class="max-w-3xl mx-auto px-4 pb-10">
+            <button class="btn-primary" id="submit-btn">
+                <i class="fas fa-paper-plane"></i>
+                <span id="submit-btn-text">Submit Exam</span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ===================== RESULTS VIEW ===================== -->
+    <section id="results-view" class="view" aria-label="Results">
+        <div class="max-w-3xl mx-auto px-4 py-8" id="results-content"></div>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
