@@ -260,6 +260,50 @@ app.use((err, _req, res, _next) => {
   res.status(500).json({ success: false, error: 'Internal server error' });
 });
 
+// دالة لتغذية قاعدة البيانات تلقائياً عند أول تشغيل للسيرفر أونلاين
+async function autoSeed() {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    const jsonPath = path.join(__dirname, 'BCS210_OS_Models_1_to_3.json');
+    
+    if (!fs.existsSync(jsonPath)) return;
+
+    // التأكد إذا كانت الأسئلة مرفوعة مسبقاً لمنع التكرار
+    const checkQuestions = await pool.query('SELECT 1 FROM questions LIMIT 1');
+    if (checkQuestions.rows.length > 0) {
+      console.log("ℹ️ Database already seeded.");
+      return;
+    }
+
+    const models = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+    console.log("⏳ Auto-seeding database via Render...");
+
+    for (const model of models) {
+      await pool.query(
+        `INSERT INTO exam_models (model_id, model_name, total_marks) 
+         VALUES ($1, $2, $3) ON CONFLICT (model_id) DO NOTHING`,
+        [model.model_number, `OS Full Exam - Model ${model.model_number}`, model.total_marks]
+      );
+
+      for (const q of model.questions) {
+        const qNum = parseInt(q.question_number.replace(/\D/g, ''), 10);
+        await pool.query(
+          `INSERT INTO questions (model_id, question_number, section, topic, question_type, marks, question_text, options, correct_answer, explanation) 
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (model_id, question_number) DO NOTHING`,
+          [model.model_number, qNum, q.section, q.topic, q.question_type, q.marks, q.question_text, q.options ? JSON.stringify(q.options) : null, q.correct_answer, q.explanation]
+        );
+      }
+    }
+    console.log("🎉 Auto-seeding completed successfully!");
+  } catch (err) {
+    console.error("❌ Auto-seeding error:", err.message);
+  }
+}
+
+// تشغيل الدالة تلقائياً قبل قيام السيرفر
+autoSeed();
+
 const PORT = process.env.PORT || 3000;
 
 const server = app.listen(PORT, () => {
