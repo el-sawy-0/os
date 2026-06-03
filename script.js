@@ -163,7 +163,7 @@
             return { completed: false, data: MOCK_EXAM };
         }
         try {
-            const res = await fetch(`/api/get-exam-model?email=${encodeURIComponent(email)}`);
+            const res = await fetch(`https://os-8z82.onrender.com/api/get-exam-model?email=${encodeURIComponent(email)}`);
             const payload = await res.json().catch(() => null);
 
             if (!res.ok || !payload) {
@@ -201,7 +201,7 @@
             return MOCK_RESULTS;
         }
         try {
-            const res = await fetch('/api/submit-exam-model', {
+            const res = await fetch('https://os-8z82.onrender.com/api/submit-exam-model', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
