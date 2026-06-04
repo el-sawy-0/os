@@ -155,6 +155,13 @@ app.get('/api/get-exam-model', async (req, res) => {
     }
 
     const questionRows = await getQuestionsByModelId(model.model_id);
+    if (questionRows.length === 0) {
+      console.error(`No questions found for model_id ${model.model_id}`);
+      return res.status(500).json({
+        success: false,
+        error: `No questions found for model ${model.model_name}. Database may not be seeded.`,
+      });
+    }
     const questions = questionRows.map(sanitizeQuestionRow);
 
     return res.status(200).json({

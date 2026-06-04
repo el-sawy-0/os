@@ -270,6 +270,15 @@
                 document.getElementById('start-btn-text').textContent = 'Start Exam';
                 return;
             }
+
+            if (!result.data || !result.data.questions || result.data.questions.length === 0) {
+                showToast('⚠️ No exam questions found. Please try again or contact support.', 'error');
+                console.error('Exam data received:', result.data);
+                btn.disabled = false;
+                document.getElementById('start-btn-text').textContent = 'Start Exam';
+                return;
+            }
+
             App.email = email;
             App.examData = result.data;
             App.answers = {};
@@ -278,7 +287,10 @@
             done.classList.remove('visible');
             renderExam(App.examData);
             showView('exam-view');
-        } catch (_) { /* handled in fetchExam */ }
+        } catch (e) {
+            console.error('Error loading exam:', e);
+            showToast('Failed to load exam. Please check your connection.', 'error');
+        }
         finally {
             btn.disabled = false;
             document.getElementById('start-btn-text').textContent = 'Start Exam';
