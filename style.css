@@ -328,9 +328,9 @@ body {
 
 /* ---- Completion Card ---- */
 #completion-msg {
-    display: none !important;
+    display: none;
 }
-#completion-msg:not(.hidden) {
+#completion-msg.visible {
     display: block !important;
 }
 .completion-icon {

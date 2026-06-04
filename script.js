@@ -236,6 +236,7 @@
                     </p>
                 `;
                 done.classList.remove('hidden');
+                done.classList.add('visible');
                 btn.disabled = false;
                 document.getElementById('start-btn-text').textContent = 'Start Exam';
                 return;
@@ -245,6 +246,7 @@
             App.answers = {};
             App.totalQuestions = 0;
             done.classList.add('hidden');
+            done.classList.remove('visible');
             renderExam(App.examData);
             showView('exam-view');
         } catch (_) { /* handled in fetchExam */ }
