@@ -90,6 +90,7 @@ body {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: 16px; padding: 3rem 2.5rem;
     max-width: 440px; width: 100%; position: relative; overflow: hidden;
+    margin: 0 auto;
 }
 .login-card::before {
     content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
@@ -104,14 +105,15 @@ body {
 
 .input-group { position: relative; margin-top: 1.5rem; }
 .input-group .icon-wrap {
-    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
     color: var(--text-muted); font-size: 0.9rem; transition: color 0.2s; pointer-events: none;
 }
 .input-group input {
-    width: 100%; padding: 14px 14px 14px 42px;
+    width: 100%; padding: 14px 14px;
     background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
     color: var(--text-primary); font-family: 'IBM Plex Sans', sans-serif;
     font-size: 0.95rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+    text-align: center;
 }
 .input-group input::placeholder { color: var(--text-muted); }
 .input-group input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }

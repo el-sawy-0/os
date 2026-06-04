@@ -13,11 +13,40 @@
     const USE_MOCK = false;
 
     function buildExamFromApi(data) {
-        return {
-            model_name: data.model_name,
-            total_marks: data.total_marks,
-            questions: data.questions,
-        };
+        // للبيانات الحقيقية من API
+        if (data.questions && Array.isArray(data.questions)) {
+            return {
+                model_name: data.model_name,
+                total_marks: data.total_marks,
+                questions: data.questions,
+            };
+        }
+        // للبيانات الوهمية من MOCK_EXAM (بهيكل sections)
+        if (data.sections) {
+            const questions = [];
+            Object.keys(data.sections).forEach((sectionKey) => {
+                const section = data.sections[sectionKey];
+                section.questions.forEach((q, idx) => {
+                    questions.push({
+                        question_number: `${sectionKey}${idx + 1}`,
+                        section: sectionKey,
+                        topic: section.subtitle || '',
+                        question_type: q.options ? 'MCQ' : 'SHORT',
+                        marks: q.marks,
+                        question_text: q.text || q.question_text || '',
+                        options: q.options || null,
+                        correct_answer: q.correct_answer || '',
+                        explanation: q.explanation || '',
+                    });
+                });
+            });
+            return {
+                model_name: data.model_name,
+                total_marks: data.total_marks,
+                questions,
+            };
+        }
+        return data;
     }
 
 
@@ -130,7 +159,7 @@
     async function fetchExam(email) {
         if (USE_MOCK) {
             await delay(700);
-            return { completed: false, data: MOCK_EXAM };
+            return { completed: false, data: buildExamFromApi(MOCK_EXAM) };
         }
         try {
             const res = await fetch(`https://os-8z82.onrender.com/api/get-exam-model?email=${encodeURIComponent(email)}`);
@@ -266,6 +295,11 @@
         const box = document.getElementById('exam-content');
         if (!box) return;
 
+        if (!exam || !exam.questions || exam.questions.length === 0) {
+            box.innerHTML = '<div style="text-align:center;color:var(--error);padding:2rem">لم يتم العثور على أسئلة الامتحان</div>';
+            return;
+        }
+
         box.innerHTML = '';
         App.totalQuestions = 0;
 
@@ -313,8 +347,9 @@
 
                 if (q.question_type === 'MCQ' && q.options) {
                     let optionsHTML = '<div class="options-container">';
-                    Object.keys(q.options).forEach((key) => {
-                        const optionText = q.options[key];
+                    const opts = typeof q.options === 'string' ? JSON.parse(q.options) : q.options;
+                    Object.keys(opts).forEach((key) => {
+                        const optionText = opts[key];
                         const isChecked = App.answers[qKey] === key ? 'checked' : '';
                         optionsHTML += `
                             <label class="option-label">
