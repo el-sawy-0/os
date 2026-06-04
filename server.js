@@ -138,6 +138,9 @@ app.get('/api/get-exam-model', async (req, res) => {
 
     const model = await getRandomUnusedModel(email);
     if (!model) {
+      const totalModelsResult = await pool.query('SELECT COUNT(*) as count FROM exam_models');
+      const totalModels = totalModelsResult.rows[0]?.count || 10;
+      
       return res.status(200).json({
         success: true,
         data: {
@@ -146,6 +149,7 @@ app.get('/api/get-exam-model', async (req, res) => {
           questions: [],
           completed: true,
           message: 'All available models have been completed.',
+          totalModelsInSystem: totalModels,
         },
       });
     }

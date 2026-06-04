@@ -13,40 +13,10 @@
     const USE_MOCK = false;
 
     function buildExamFromApi(data) {
-        const sections = {};
-
-        for (const q of data.questions) {
-            const sectionKey = q.section ? String(q.section).trim() : 'A';
-            const sectionName = `Section ${sectionKey}`;
-            const subsection = q.topic ? String(q.topic).trim() : 'Exam Questions';
-
-            if (!sections[sectionKey]) {
-                sections[sectionKey] = {
-                    title: sectionName,
-                    subtitle: subsection,
-                    marks_per_question: q.marks || 1,
-                    questions: [],
-                };
-            }
-
-            sections[sectionKey].questions.push({
-                id: String(q.question_number),
-                marks: q.marks,
-                text: q.question_text,
-                question_type: q.question_type,
-                options: q.question_type === 'MCQ'
-                    ? { a: q.option_a, b: q.option_b, c: q.option_c, d: q.option_d }
-                    : null,
-            });
-        }
-
-        const sortedSections = {};
-        Object.keys(sections).sort().forEach((key) => { sortedSections[key] = sections[key]; });
-
         return {
-            model_name: data.model.model_name,
-            total_marks: data.model.total_marks,
-            sections: sortedSections,
+            model_name: data.model_name,
+            total_marks: data.total_marks,
+            questions: data.questions,
         };
     }
 
