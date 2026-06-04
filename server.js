@@ -291,11 +291,10 @@ async function autoSeed() {
       );
 
       for (const q of model.questions) {
-        const qNum = parseInt(q.question_number.replace(/\D/g, ''), 10);
         await pool.query(
-          `INSERT INTO questions (model_id, question_number, section, topic, question_type, marks, question_text, options, correct_answer, explanation) 
+          `INSERT INTO questions (model_id, question_number, section, topic, question_type, marks, question_text, options, correct_answer, explanation)
            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) ON CONFLICT (model_id, question_number) DO NOTHING`,
-          [model.model_number, qNum, q.section, q.topic, q.question_type, q.marks, q.question_text, q.options ? JSON.stringify(q.options) : null, q.correct_answer, q.explanation]
+          [model.model_number, q.question_number, q.section, q.topic, q.question_type, q.marks, q.question_text, q.options ? JSON.stringify(q.options) : null, q.correct_answer, q.explanation]
         );
       }
     }
