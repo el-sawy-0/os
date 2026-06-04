@@ -141,14 +141,15 @@
             }
 
             if (!payload.success) {
-                if (payload.data && payload.data.model === null) {
-                    return { completed: true };
-                }
                 throw new Error(payload.error || 'Failed to fetch exam');
             }
 
-            if (!payload.data || !payload.data.model) {
-                return { completed: true };
+            // Check if all models completed (no model available)
+            if (!payload.data.model_name || payload.data.completed) {
+                return { 
+                    completed: true,
+                    data: { totalModelsInSystem: payload.data.totalModelsInSystem || 10 }
+                };
             }
 
             return { completed: false, data: buildExamFromApi(payload.data) };

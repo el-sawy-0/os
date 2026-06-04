@@ -327,6 +327,12 @@ body {
 .explanation-box strong { color: var(--accent); }
 
 /* ---- Completion Card ---- */
+#completion-msg {
+    display: none !important;
+}
+#completion-msg:not(.hidden) {
+    display: block !important;
+}
 .completion-icon {
     width: 64px; height: 64px; border-radius: 50%;
     background: var(--success-bg); border: 2px solid var(--success-border);
