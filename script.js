@@ -254,6 +254,16 @@
         try {
             const result = await fetchExam(email);
             if (result.completed) {
+                const totalModels = result.data?.totalModelsInSystem || 10;
+                done.innerHTML = `
+                    <div class="completion-icon"><i class="fas fa-trophy"></i></div>
+                    <p class="text-sm font-semibold" style="color:var(--success)">
+                        You have completed all available models!
+                    </p>
+                    <p class="text-xs mt-1" style="color:var(--text-muted)">
+                        Outstanding work &mdash; you've attempted all ${totalModels} exam models.
+                    </p>
+                `;
                 done.classList.remove('hidden');
                 btn.disabled = false;
                 document.getElementById('start-btn-text').textContent = 'Start Exam';
